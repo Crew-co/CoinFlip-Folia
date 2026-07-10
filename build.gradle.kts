@@ -1,3 +1,6 @@
+import net.minecrell.pluginyml.bukkit.BukkitPlugin
+import net.minecrell.pluginyml.bukkit.BukkitPluginDescription
+import net.minecrell.pluginyml.paper.PaperPluginDescription
 import org.gradle.jvm.toolchain.JavaLanguageVersion
 
 plugins {
@@ -28,6 +31,8 @@ repositories {
     mavenCentral()
     // PaperMC repository — hosts the Folia API artifact.
     maven("https://repo.papermc.io/repository/maven-public/")
+    maven ("https://oss.sonatype.org/content/repositories/snapshots") // optional
+    maven ( "https://repo.codemc.io/repository/creatorfromhell/" )
 }
 
 dependencies {
@@ -48,6 +53,9 @@ dependencies {
     testImplementation(platform("org.junit:junit-bom:5.11.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
+    // Vault Integration
+    compileOnly("net.milkbowl.vault:VaultUnlockedAPI:2.16")
 }
 
 kotlin {
@@ -58,13 +66,24 @@ kotlin {
 // This replaces a hand-maintained src/main/resources/plugin.yml. The generated
 // file is added to the main resources and so ends up inside the shaded jar.
 paper {
-    name = "FoliaTemplate"
-    main = "com.example.foliatemplate.FoliaTemplatePlugin"
+    name = "CoinFlip-Folia"
+    main = "com.crewco.coinflip.CoinFlipPlugin"
     apiVersion = "1.21"
     foliaSupported = true // REQUIRED — Folia refuses to load plugins without it
-    authors = listOf("YourName")
+    authors = listOf("XS-T")
     description = "A Folia 1.21.11 Kotlin plugin template with an annotation-based command system."
-    website = "https://example.com"
+    website = "https://crewco.org"
+    load = BukkitPluginDescription.PluginLoadOrder.POSTWORLD
+    serverDependencies{
+        register("Vault"){
+            load = PaperPluginDescription.RelativeLoadOrder.BEFORE
+            joinClasspath = true
+        }
+        register("FoliaEconomyX"){
+            load = PaperPluginDescription.RelativeLoadOrder.BEFORE
+        }
+    }
+
     // No `commands { }` block: commands are registered programmatically by
     // CommandManager from the @Command annotations.
 }
@@ -74,7 +93,7 @@ tasks {
     shadowJar {
         archiveClassifier.set("") // produce folia-template-1.0.0.jar (no -all suffix)
         // bStats must be relocated per its terms so every plugin ships its own copy.
-        relocate("org.bstats", "com.example.foliatemplate.libs.bstats")
+        relocate("org.bstats", "com.crewco.coinflip.libs.bstats")
         // OPTIONAL (recommended for shipped plugins): relocate the Kotlin runtime
         // so it can't clash with other Kotlin plugins.
         // relocate("kotlin", "com.example.foliatemplate.libs.kotlin")

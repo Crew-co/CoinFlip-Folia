@@ -1,1 +1,1 @@
-rootProject.name = "folia-template"
+rootProject.name = "CoinFlip-Folia"
